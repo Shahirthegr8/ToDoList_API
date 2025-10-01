@@ -1,4 +1,4 @@
-import express, { response } from "express"
+import express from "express"
 import bodyParser from "body-parser"
 import auth from "basic-auth"
 
@@ -21,7 +21,8 @@ app.post("/register", (req, res)=>{
             const out = ({
                 username: name,
                 password: pass,
-                list: []
+                list: [],
+                length: 0
             })
             users.push(out)
             res.json(out)
@@ -36,12 +37,38 @@ app.post("/register", (req, res)=>{
 
 app.use((req, res, next)=>{
     const authentication = auth(req)
-    console.log(authentication.pass)
+
+    if(!authentication || !authentication.name || !authentication.pass){
+        return res.status(401).json({error: "Invalid authantication"})
+    }
+    
+    const userIndex = users.findIndex((element)=> element.username === authentication.name)
+
+    if(userIndex == -1){
+        return res.status(400).json({error: "user not found"})
+    }
+
+    if(users[userIndex].password !== authentication.pass){
+        return res.status(401).json({error: "incorrect password"})
+    }
+
+    req.userIndex = userIndex
     next();
 })
 
-app.get("/test", (req, res)=>{
-    res.json({test: "good"})
+
+
+app.post("/post", (req, res)=>{
+
+    const userIndex = req.userIndex;
+    const add = {
+        id: ++users[userIndex].length,
+        text: req.body.text,
+        completed: false,
+    }
+    users[userIndex].list.push(add)
+
+    res.json(users[userIndex].list)
 })
 
 app.listen(3000, ()=>{
