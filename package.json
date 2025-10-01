@@ -6,11 +6,11 @@
   "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
-    
   },
   "author": "Ahmed Shaheer",
   "license": "ISC",
   "dependencies": {
+    "basic-auth": "^2.0.1",
     "body-parser": "^2.2.0",
     "express": "^5.1.0"
   }

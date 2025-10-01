@@ -1,11 +1,13 @@
-import express from "express"
+import express, { response } from "express"
 import bodyParser from "body-parser"
+import auth from "basic-auth"
 
 const app = express()
 const todos = []
 const users = []
 
 app.use(bodyParser.urlencoded({ extended: true }));
+
 
 app.post("/register", (req, res)=>{
     const name = req.body.username
@@ -18,7 +20,8 @@ app.post("/register", (req, res)=>{
         else{
             const out = ({
                 username: name,
-                password: pass
+                password: pass,
+                list: []
             })
             users.push(out)
             res.json(out)
@@ -29,6 +32,16 @@ app.post("/register", (req, res)=>{
     }
 
     console.log(users)
+})
+
+app.use((req, res, next)=>{
+    const authentication = auth(req)
+    console.log(authentication.pass)
+    next();
+})
+
+app.get("/test", (req, res)=>{
+    res.json({test: "good"})
 })
 
 app.listen(3000, ()=>{
