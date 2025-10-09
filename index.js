@@ -22,7 +22,7 @@ app.post("/register", (req, res)=>{
                 username: name,
                 password: pass,
                 list: [],
-                length: 0
+                len: 0
             })
             users.push(out)
             res.json(out)
@@ -62,12 +62,28 @@ app.post("/post", (req, res)=>{
 
     const userIndex = req.userIndex;
     const add = {
-        id: ++users[userIndex].length,
+        id: ++users[userIndex].len,
         text: req.body.text,
         completed: false,
     }
     users[userIndex].list.push(add)
 
+    res.json(users[userIndex].list)
+})
+
+app.delete("/delete/:id", (req, res)=>{
+    const userIndex = req.userIndex;
+    const id = req.params.id;
+    console.log(userIndex)
+    console.log(id)
+
+    const index = users[userIndex].list.findIndex((element)=> element.id == id)
+
+    if(index === -1){
+        return res.status(400).json({error: "id not found"})
+    }
+
+    users[userIndex].list.splice(index, 1)
     res.json(users[userIndex].list)
 })
 
