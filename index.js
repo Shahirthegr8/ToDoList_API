@@ -74,8 +74,6 @@ app.post("/post", (req, res)=>{
 app.delete("/delete/:id", (req, res)=>{
     const userIndex = req.userIndex;
     const id = req.params.id;
-    console.log(userIndex)
-    console.log(id)
 
     const index = users[userIndex].list.findIndex((element)=> element.id == id)
 
@@ -84,6 +82,34 @@ app.delete("/delete/:id", (req, res)=>{
     }
 
     users[userIndex].list.splice(index, 1)
+    res.json(users[userIndex].list)
+})
+
+app.post("/complete/:id", (req, res)=>{
+    const userIndex = req.userIndex;
+    const id = req.params.id;
+
+    const index = users[userIndex].list.findIndex((element)=> element.id == id)
+
+    if(index === -1){
+        return res.status(400).json({error: "id not found"})
+    }
+
+    users[userIndex].list[index].completed = true
+    res.json(users[userIndex].list)
+})
+
+app.post("/incomplete/:id", (req, res)=>{
+    const userIndex = req.userIndex;
+    const id = req.params.id;
+
+    const index = users[userIndex].list.findIndex((element)=> element.id == id)
+
+    if(index === -1){
+        return res.status(400).json({error: "id not found"})
+    }
+
+    users[userIndex].list[index].completed = false
     res.json(users[userIndex].list)
 })
 
