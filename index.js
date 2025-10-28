@@ -8,6 +8,12 @@ const users = []
 
 app.use(bodyParser.urlencoded({ extended: true }));
 
+app.get("/health", (req, res)=>{
+    return res.status(200).json({
+        success: true,
+        message: "tbd"
+    })
+})
 
 app.post("/register", (req, res)=>{
     const name = req.body.username
@@ -75,7 +81,7 @@ app.use((req, res, next)=>{
     next();
 })
 
-app.get("/todos", ()=>{
+app.get("/todos", (req, res)=>{
     const userIndex = req.userIndex;
 
     res.json({
@@ -88,6 +94,14 @@ app.get("/todos", ()=>{
 app.post("/todos", (req, res)=>{
 
     const userIndex = req.userIndex;
+
+    if(!req.body.text){
+        return res.status(400).json({
+            success: false,
+            message: "missing 'text:' "
+        })
+    }
+
     const add = {
         id: ++users[userIndex].len,
         text: req.body.text,
@@ -123,6 +137,35 @@ app.delete("/todos/:id", (req, res)=>{
     })
 })
 
+app.patch("/todos/:id/", (req, res)=>{
+    const userIndex = req.userIndex;
+    const id = req.params.id;
+
+    const index = users[userIndex].list.findIndex((element)=> element.id == id)
+
+    if(!req.body.text){
+        return res.status(400).json({
+            success: false,
+            message: "missing 'text:' "
+        })
+    }
+
+    if(index === -1){
+        return res.status(404).json({
+            success: false,
+            message: "id not found"
+        })
+    }
+
+    users[userIndex].list[index].text = req.body.text;
+    
+    res.json({
+        success: true,
+        message: "todo updated",
+        data: users[userIndex].list
+    })
+})
+
 app.patch("/todos/:id/complete", (req, res)=>{
     const userIndex = req.userIndex;
     const id = req.params.id;
@@ -144,7 +187,7 @@ app.patch("/todos/:id/complete", (req, res)=>{
     })
 })
 
-app.post("/incomplete/:id", (req, res)=>{
+app.patch("/todos/:id/incomplete", (req, res)=>{
     const userIndex = req.userIndex;
     const id = req.params.id;
 
@@ -164,6 +207,8 @@ app.post("/incomplete/:id", (req, res)=>{
         data: users[userIndex].list
     })
 })
+
+
 
 app.listen(3000, ()=>{
     console.log("Listening on port 3000")
